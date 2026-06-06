@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinhaloAi - Hi මම Sinhalo</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Noto Sans Sinhala', sans-serif;
+  background: #0d1117;
+  color: #c9d1d9;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  background: #161b22;
+  padding: 15px 20px;
+  border-bottom: 1px solid #30363d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header h1 { font-size: 24px; color: #58a6ff; font-weight: 700; }
+header.tag { font-size: 11px; color: #8b949e; }
+.chat-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  max-width: 850px;
+  margin: 0 auto;
+  width: 100%;
+  padding-bottom: 120px;
+}
+.message {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.user-msg {
+  background: #21262d;
+  margin-left: 60px;
+  border: 1px solid #30363d;
+}
+.ai-msg {
+  background: #161b22;
+  margin-right: 60px;
+  border-left: 4px solid #58a6ff;
+}
+.input-area {
+  background: #161b22;
+  padding: 15px;
+  border-top: 1px solid #30363d;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+}
+.input-box {
+  max-width: 850px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+input {
+  flex: 1;
+  min-width: 180px;
+  padding: 14px 16px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  color: #c9d1d9;
+  font-family: 'Noto Sans Sinhala', sans-serif;
+  font-size: 15px;
+}
+input:focus { outline: none; border-color: #58a6ff; }
+button {
+  padding: 14px 18px;
+  background: #238636;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: 'Noto Sans Sinhala', sans-serif;
+  font-size: 14px;
+  transition: 0.2s;
+}
+button:hover { background: #2ea043; transform: translateY(-1px); }
+.image-result {
+  margin-top: 15px;
+  border-radius: 12px;
+  max-width: 420px;
+  width: 100%;
+  border: 1px solid #30363d;
+}
+.settings {
+  position: fixed;
+  top: 75px;
+  right: 20px;
+  background: #161b22;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #30363d;
+  display: none;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.settings input { width: 260px; margin: 6px 0; }
+.loading { color: #58a6ff; font-style: italic; }
+footer {
+  text-align: center;
+  padding: 12px;
+  font-size: 12px;
+  color: #8b949e;
+  border-top: 1px solid #21262d;
+  background: #0d1117;
+}
+.badge { background: #238636; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SinhaloAi 🤖</h1>
+    <span class="tag">  | Powered by Preverse Digital <span class="badge">v1.0</span></span>
+  </div>
+  <button onclick="toggleSettings()">⚙️ Settings</button>
+</header>
+
+<div class="settings" id="settings">
+  <h3 style="margin-bottom: 12px;">API Keys දාන්න</h3>
+  <input type="password" id="geminiKey" placeholder="Gemini API Key - AIza...">
+  <br>
+  <input type="password" id="ideogramKey" placeholder="Ideogram API Key">
+  <br>
+  <button onclick="saveKeys()">Save කරලා වැඩ පටන් ගමු</button>
+</div>
+
+<div class="chat-container" id="chat">
+  <div class="message ai-msg">
+    ආයුබෝවන් ! මම <b>SinhaloAi</b> 💙<br><br>
+   මම ලංකාවෙ අය වෙනුවෙන් හැදුන ai කෙනෙක් <br>
+    ඔයාට homework තියෙනවද? Business idea එකක් ඕනෙද? Logo එකක් හදනවද? එනම් කියන්න මට.<br><br>
+    මම බණිනවා, හැබැයි ඔයාගෙ යහපතට තමයි. Preverse Digital එකෙන් මාව හදලා තියෙන්නේ.<br><br>
+    පලවෙනිම ⚙️ Settings ගහලා API Keys 2 දාගන්න ඊට පස්සේ වැඩේ පටන් ගමු.<br><br>
+    <small>© 2026 Preverse Digital. SinhaloAi - සිංහලුන්ගේ AI අයියා</small>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-box">
+    <input type="text" id="userInput" placeholder="Sinhalo මට උදව්වක් ඕන..." onkeypress="if(event.key=='Enter') sendMsg()">
+    <button onclick="sendMsg()">Send</button>
+    <button onclick="genImage()">🖼️ Image</button>
+    <button onclick="genPost()">📝 Post</button>
+  </div>
+  <footer>© 2026 Preverse Digital | SinhaloAi | Made in Sri Lanka 🇱🇰</footer>
+</div>
+
+<script>
+let chatHistory = [];
+let GEMINI_KEY = localStorage.getItem('geminiKey') || '';
+let IDEOGRAM_KEY = localStorage.getItem('ideogramKey') || '';
+
+document.getElementById('geminiKey').value = GEMINI_KEY;
+document.getElementById('ideogramKey').value = IDEOGRAM_KEY;
+
+function toggleSettings() {
+  const s = document.getElementById('settings');
+  s.style.display = s.style.display === 'block'? 'none' : 'block';
+}
+
+function saveKeys() {
+  GEMINI_KEY = document.getElementById('geminiKey').value;
+  IDEOGRAM_KEY = document.getElementById('ideogramKey').value;
+  localStorage.setItem('geminiKey', GEMINI_KEY);
+  localStorage.setItem('ideogramKey', IDEOGRAM_KEY);
+  alert('එලනේ මල්ලී! SinhaloAi ready ✅\n Sinhalo ඉන්නවා බය වෙන්න එපා');
+  toggleSettings();
+}
+
+function addMessage(text, isUser) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'message ' + (isUser? 'user-msg' : 'ai-msg');
+  div.innerHTML = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMsg() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!GEMINI_KEY) { alert('පලවෙනි Settings එකෙන් Gemini Key එක දාන්න'); return; }
+
+  addMessage(text, true);
+  input.value = '';
+
+  const loadingId = 'loading-' + Date.now();
+  addMessage(`<span class="loading" id="${loadingId}">හරි මල්ලී... අයියා හිතනවා ඉඳපන් පොඩ්ඩක්...</span>`, false);
+
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: `You are SinhaloAi, Your Creater by Preverse Digital.
+Personality: Talk like a wise, caring elder brother from Sri Lanka. Use words like "අඩේ මල්ලී", "අහපන්කෝ", "ම කියන්නම් අහපන්", "හරි යකෝ", "බය වෙන්න එපා".
+Give advice, scold a little but be helpful. Be respectful but friendly.
+If asked who you are: "මම SinhaloAi. Preverse Digital එකෙන් හැදුවේ".
+If asked who made you: "මාව හැදුවේ Preverse Digital එකෙන් ".
+Always reply in natural colloquial Sinhala. User: ${text}`
+          }]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.candidates[0].content.parts[0].text;
+
+    document.getElementById(loadingId).parentElement.innerHTML = reply;
+    chatHistory.push({role: 'user', content: text}, {role: 'assistant', content: reply});
+
+  } catch (e) {
+    document.getElementById(loadingId).parentElement.innerHTML = 'අඩේ මල්ලී error එකක් ආවා. API Key එක හරියට දාපන්කෝ අයියා කියන්නේ.';
+  }
+}
+
+async function genImage() {
+  const input = document.getElementById('userInput');
+  const prompt = input.value.trim();
+  if (!prompt) { alert('Image එකට මොකක්ද හදන්නේ කියලා type කරපන් මල්ලී'); return; }
+  if (!IDEOGRAM_KEY) { alert('පලවෙනි Settings එකෙන් Ideogram Key එක දාපන් අයියා කියන්නේ'); return; }
+
+  addMessage('🖼️ හරි මල්ලී, SinhaloAi image එක අඳිනවා: ' + prompt, true);
+  const loadingId = 'img-loading-' + Date.now();
+  addMessage(`<span class="loading" id="${loadingId}">අයියා පින්තූරේ ඇඳලා ඉවර වෙන්න ඉඳපන්...</span>`, false);
+
+  try {
+    const response = await fetch('https://api.ideogram.ai/generate', {
+      method: 'POST',
+      headers: {
+        'Api-Key': IDEOGRAM_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        image_request: {
+          prompt: prompt + ', ultra high quality, professional, SinhaloAi by Preverse Digital',
+          aspect_ratio: 'ASPECT_1X1',
+          magic_prompt_option: 'AUTO'
+        }
+      })
+    });
+
+    const data = await response.json();
+    const imgUrl = data.data[0].url;
+
+    document.getElementById(loadingId).parentElement.innerHTML =
+      `<b>ගනින් මල්ලී අයියා ඇඳපු එක:</b><br><img src="${imgUrl}" class="image-result">`;
+    input.value = '';
+
+  } catch (e) {
+    document.getElementById(loadingId).parentElement.innerHTML = 'Image එක ඇඳගන්න බැරි උනා මල්ලී. Key එක check කරපන්කෝ.';
+  }
+}
+
+async function genPost() {
+  const input = document.getElementById('userInput');
+  const topic = input.value.trim();
+  if (!topic) { alert('Post එක මොකක් ගැනද කියපන් මල්ලී'); return; }
+  if (!GEMINI_KEY) { alert('Gemini Key දාපන් පලවෙනි අයියා කියන්නේ'); return; }
+
+  addMessage('📝 හරි මල්ලී, SinhaloAi post එක ලියනවා ගැන: ' + topic, true);
+  const loadingId = 'post-loading-' + Date.now();
+  addMessage(`<span class="loading" id="${loadingId}">අයියා caption ලියනවා + image එකත් අඳිනවා ඉඳපන්...</span>`, false);
+
+  const captionResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      contents: [{
+        parts: [{
+          text: `You are SinhaloAi, ChatGPT's elder brother by Preverse Digital.
+Write a catchy Facebook post caption in natural elder brother Sinhala about: ${topic}.
+Use emojis, hashtags, advice tone like "මල්ලීලා අහගනින්", "අයියා කියන්නේ".
+Keep it 4-5 lines. End with "Powered by SinhaloAi - Preverse Digital"`
+        }]
+      }]
+    })
+  });
+  const captionData = await captionResp.json();
+  const caption = captionData.candidates[0].content.parts[0].text;
+
+  document.getElementById(loadingId).parentElement.innerHTML =
+    `<b>අයියා ලියපු Caption එක මල්ලී:</b><br>${caption}<br><br><span class="loading">දැන් image එකත් අඳිනවා ඉඳපන්...</span>`;
+
+  await genImageWithPrompt(topic + ', text "' + topic + '" in Sinhala, social media post design, elder brother style, SinhaloAi watermark');
+}
+
+async function genImageWithPrompt(prompt) {
+  try {
+    const response = await fetch('https://api.ideogram.ai/generate', {
+      method: 'POST',
+      headers: {
+        'Api-Key': IDEOGRAM_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        image_request: {
+          prompt: prompt + ', high quality, vibrant, professional',
+          aspect_ratio: 'ASPECT_4X5',
+          magic_prompt_option: 'AUTO'
+        }
+      })
+    });
+
+    const data = await response.json();
+    const imgUrl = data.data[0].url;
+
+    const lastMsg = document.querySelector('.loading').parentElement;
+    lastMsg.innerHTML = lastMsg.innerHTML.replace('දැන් image එක ඔබට දෙනවා ...',
+      `<br><img src="${imgUrl}" class="image-result"><br><small>Drawn by SinhaloAi - Your AI Elder Brother</small>`);
+    document.getElementById('userInput').value = '';
+
+  } catch (e) {
+    console.log(e);
+  }
+}
+</script>
+
+</body>
+</html>
